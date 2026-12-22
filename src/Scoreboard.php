@@ -16,7 +16,9 @@ final class Scoreboard
     /** @return list<Game> */
     public function getSummary(): array
     {
-        return $this->gameRepository->all();
+        $summary = $this->gameRepository->all();
+        usort($summary, fn(Game $a, Game $b): int => $b->score->totalGoals() <=> $a->score->totalGoals());
+        return $summary;
     }
 
     public function startGame(Team $homeTeam, Team $awayTeam): GameId

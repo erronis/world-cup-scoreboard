@@ -275,6 +275,37 @@ final class ScoreboardTest extends TestCase
         $scoreboard->updateScore($gameId, $updatedScore);
     }
 
+    #[Test]
+    public function summaryOrderByScore(): void
+    {
+        $scoreboard = new Scoreboard(new InMemoryGameRepository());
+        $gameIdOne = $scoreboard->startGame(
+            new Team('MEX', 'Mexico'),
+            new Team('CAN', 'Canada')
+        );
+        $gameIdTwo = $scoreboard->startGame(
+            new Team('POL', 'Poland'),
+            new Team('AUT', 'Austria')
+        );
+        $gameIdThree = $scoreboard->startGame(
+            new Team('CZE', 'Czechia'),
+            new Team('USA', 'United States')
+        );
+
+        $updatedScore = new Score(2, 1);
+        $scoreboard->updateScore($gameIdOne, $updatedScore);
+        $updatedScore = new Score(3, 4);
+        $scoreboard->updateScore($gameIdTwo, $updatedScore);
+        $updatedScore = new Score(0, 5);
+        $scoreboard->updateScore($gameIdThree, $updatedScore);
+
+        $summary = $scoreboard->getSummary();
+
+        self::assertSame($gameIdTwo->value, $summary[0]->id->value);
+        self::assertSame($gameIdThree->value, $summary[1]->id->value);
+        self::assertSame($gameIdOne->value, $summary[2]->id->value);
+    }
+
     /** @return array<string, array{string, string, string, string}> */
     public static function mexCanTeamsCombinationIncludeBoth(): array
     {

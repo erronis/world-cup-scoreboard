@@ -20,3 +20,4 @@ vendor/bin/phpstan analyse src tests --level=max
 This library is developed test-first. Tests describe the expected behaviour, including edge cases.
 
 - **Score** reject negative goals, don't set up upper limit - to reflect real world scoring.
+- **Team** planned to use ISO country codes as well-known standard, but England, Scotland and Wales play as separate teams and share one ISO code (`GB`). Decided to use FIFA codes instead. Validate only the format (3 letters), not whether the code exists. Team comparision is made only by its code, not name or any other attribute.

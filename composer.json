@@ -1,0 +1,28 @@
+{
+    "name": "erronis/world-cup-scoreboard",
+    "description": "Live scoreboard for football World Cup games",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Scoreboard\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Scoreboard\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.4.1"
+        }
+    },
+    "require": {
+        "php": ">=8.4"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.5",
+        "phpstan/phpstan": "^2.4"
+    },
+    "license": ["MIT"]
+}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Scoreboard;
 
 use Scoreboard\Exception\TeamAlreadyPlaying;
+use Scoreboard\Exception\GameNotFound;
 
 final class Scoreboard
 {
@@ -26,6 +27,16 @@ final class Scoreboard
         $game = Game::start($gameId, $homeTeam, $awayTeam, $this->startOrder++);
         $this->gameRepository->save($game);
         return $gameId;
+    }
+
+    public function updateScore(GameId $gameId, Score $score): void
+    {
+        $game = $this->gameRepository->find($gameId);
+        if ($game === null) {
+            throw new GameNotFound("Game with id {$gameId->value} not found.");
+        }
+        // Lowering score is possible - we allow it because of VAR and potential corrections of scoring.
+        $this->gameRepository->save($game->withScore($score));
     }
 
     private function assertNotPlaying(Team $team): void

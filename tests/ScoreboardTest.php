@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Scoreboard\Tests;
 
 use Scoreboard\Scoreboard;
+use Scoreboard\GameId;
+use Scoreboard\Game;
 use Scoreboard\Team;
+use Scoreboard\Score;
 use Scoreboard\InMemoryGameRepository;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Scoreboard\Exception\TeamAlreadyPlaying;
+use Scoreboard\Exception\GameNotFound;
 
 final class ScoreboardTest extends TestCase
 {
@@ -32,11 +36,9 @@ final class ScoreboardTest extends TestCase
             new Team('CAN', 'Canada')
         );
         $summary = $scoreboard->getSummary();
+        $game = $this->findGameById($scoreboard, $gameId);
 
         self::assertCount(1, $summary);
-        self::assertSame($gameId, $summary[0]->id);
-
-        $game = $summary[0];
 
         self::assertSame(0, $game->score->awayGoals);
         self::assertSame(0, $game->score->homeGoals);
@@ -102,6 +104,87 @@ final class ScoreboardTest extends TestCase
         self::assertCount(1, $summary);
     }
 
+    #[Test]
+    public function updateScoreIsChanged(): void
+    {
+        $scoreboard = new Scoreboard(new InMemoryGameRepository());
+        $gameId = $scoreboard->startGame(
+            new Team('MEX', 'Mexico'),
+            new Team('CAN', 'Canada')
+        );
+        $updatedScore = new Score(2, 1);
+        $scoreboard->updateScore($gameId, $updatedScore);
+
+        $game = $this->findGameById($scoreboard, $gameId);
+
+        self::assertSame(2, $game->score->homeGoals);
+        self::assertSame(1, $game->score->awayGoals);
+    }
+
+
+    #[Test]
+    public function updateScoreIsChangedMultipleGames(): void
+    {
+        $scoreboard = new Scoreboard(new InMemoryGameRepository());
+        $gameIdOne = $scoreboard->startGame(
+            new Team('MEX', 'Mexico'),
+            new Team('CAN', 'Canada')
+        );
+        $gameIdTwo = $scoreboard->startGame(
+            new Team('POL', 'Poland'),
+            new Team('AUT', 'Austria')
+        );
+        $updatedScore = new Score(2, 1);
+        $scoreboard->updateScore($gameIdTwo, $updatedScore);
+
+        $gameOne = $this->findGameById($scoreboard, $gameIdOne);
+        $gameTwo = $this->findGameById($scoreboard, $gameIdTwo);
+
+        self::assertSame(0, $gameOne->score->homeGoals);
+        self::assertSame(0, $gameOne->score->awayGoals);
+
+        self::assertSame(2, $gameTwo->score->homeGoals);
+        self::assertSame(1, $gameTwo->score->awayGoals);
+    }
+
+    #[Test]
+    public function updateScoreOnNonexistentGameThrow(): void
+    {
+        $this->expectException(GameNotFound::class);
+
+        $scoreboard = new Scoreboard(new InMemoryGameRepository());
+        $scoreboard->startGame(
+            new Team('MEX', 'Mexico'),
+            new Team('CAN', 'Canada')
+        );
+        $updatedScore = new Score(2, 1);
+        $scoreboard->updateScore(GameId::generate(), $updatedScore);
+    }
+
+    #[Test]
+    public function updateScoreDown(): void
+    {
+        $scoreboard = new Scoreboard(new InMemoryGameRepository());
+        $gameId = $scoreboard->startGame(
+            new Team('MEX', 'Mexico'),
+            new Team('CAN', 'Canada')
+        );
+        $updatedScore = new Score(2, 1);
+        $scoreboard->updateScore($gameId, $updatedScore);
+
+        $game = $this->findGameById($scoreboard, $gameId);
+
+        self::assertSame(2, $game->score->homeGoals);
+        self::assertSame(1, $game->score->awayGoals);
+
+        $updatedScore = new Score(1, 1);
+        $scoreboard->updateScore($gameId, $updatedScore);
+
+        $game = $this->findGameById($scoreboard, $gameId);
+
+        self::assertSame(1, $game->score->homeGoals);
+        self::assertSame(1, $game->score->awayGoals);
+    }
 
     /** @return array<string, array{string, string, string, string}> */
     public static function polAutTeamsCombination(): array
@@ -112,5 +195,15 @@ final class ScoreboardTest extends TestCase
             'can-pol' => ['CAN', 'Canada', 'POL', 'Poland'],
             'aut-can' => ['AUT', 'Austria', 'CAN', 'Canada']
         ];
+    }
+
+    private function findGameById(Scoreboard $scoreboard, GameId $gameId): Game
+    {
+        foreach ($scoreboard->getSummary() as $game) {
+            if ($game->id->value === $gameId->value) {
+                return $game;
+            }
+        }
+        self::fail("Game with ID {$gameId->value} not found.");
     }
 }

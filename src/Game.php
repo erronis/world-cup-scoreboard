@@ -9,8 +9,13 @@ use InvalidArgumentException;
 final readonly class Game
 {
 
-    private function __construct(public GameId $id, public Team $homeTeam, public Team $awayTeam, public int $startOrder, public Score $score)
-    {
+    private function __construct(
+        public GameId $id,
+        public Team $homeTeam,
+        public Team $awayTeam,
+        public int $startOrder,
+        public Score $score
+    ) {
         if ($awayTeam->equals($homeTeam)) {
             throw new InvalidArgumentException("Same team cannot play against itself. Got {$homeTeam->code} - {$awayTeam->code}.");
         }

@@ -47,7 +47,7 @@ final class Scoreboard
 
     public function finishGame(GameId $gameId): void
     {
-        // Idempotent: we remove game from list, and if it dont exist just does nothing.
+        // Idempotent: removing a game that doesn't exist does nothing.
         $this->gameRepository->remove($gameId);
     }
 

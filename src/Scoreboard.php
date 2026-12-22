@@ -17,7 +17,11 @@ final class Scoreboard
     public function getSummary(): array
     {
         $summary = $this->gameRepository->all();
-        usort($summary, fn(Game $a, Game $b): int => $b->score->totalGoals() <=> $a->score->totalGoals());
+        usort(
+            $summary,
+            fn(Game $a, Game $b): int =>
+            [$b->score->totalGoals(), $b->startOrder] <=> [$a->score->totalGoals(), $a->startOrder]
+        );
         return $summary;
     }
 

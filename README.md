@@ -20,6 +20,7 @@ vendor/bin/phpstan analyse src tests --level=max
 This library is developed test-first. Tests describe the expected behaviour, including edge cases.
 
 - **Scoreboard** class for library user to interact with. Implements functions like `startGame`, `getSummary`, `updateScore`, `finishGame`. Use `GameRepository` interface for easy switch from in-memory solution (`InMemoryGameRepository`) to any other implemented.
+- **Scoreboard->getSummary()** Games with same score are sorted by when they started (were initialized in code). Considered using timestamp but two games could have identical one.
 - **Scoreboard->startGame()**
   - Team already in game can't start new game. Assume same team cannot play two matches at same time.
   - In future if we would have GameId provided from outside (for example from API response), add GameRepository->find($gameId) before creating new game to prevent restarting existing game. Example situation: temporary API/internet throttle when many repeated requests would return in same time.

@@ -1,19 +1,23 @@
 # World Cup Scoreboard
 A small PHP library that keeps live football World Cup scores in memory.
 
-## Requirements and running tests
+## Getting started
 
-PHP version: `8.4+`
+Required PHP 8.4+ and Composer.
 
-### For testing
 ```bash
 composer install
-vendor/bin/phpunit
 ```
 
-### Static analysis
+### Run the example from the task:
 ```bash
-vendor/bin/phpstan analyse src tests --level=max
+php bin/demo.php
+```
+
+### Unit testing and static analysis
+```bash
+vendor/bin/phpunit
+vendor/bin/phpstan analyse src tests bin --level=max
 ```
 
 ## Design decisions

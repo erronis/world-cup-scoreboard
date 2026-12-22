@@ -186,6 +186,107 @@ final class ScoreboardTest extends TestCase
         self::assertSame(1, $game->score->awayGoals);
     }
 
+    #[Test]
+    public function finishGameRemovesItAndOnlyIt(): void
+    {
+        $scoreboard = new Scoreboard(new InMemoryGameRepository());
+        $gameId = $scoreboard->startGame(
+            new Team('MEX', 'Mexico'),
+            new Team('CAN', 'Canada')
+        );
+        $gameIdTwo = $scoreboard->startGame(
+            new Team('POL', 'Poland'),
+            new Team('AUT', 'Austria')
+        );
+
+        $scoreboard->finishGame($gameId);
+
+        $gameTwo = $this->findGameById($scoreboard, $gameIdTwo);
+        $summary = $scoreboard->getSummary();
+
+        self::assertSame('POL', $gameTwo->homeTeam->code);
+        self::assertSame('AUT', $gameTwo->awayTeam->code);
+
+        self::assertCount(1, $summary);
+    }
+
+    #[Test]
+    public function finishGameTwiceRemovesItWithoutError(): void
+    {
+        $scoreboard = new Scoreboard(new InMemoryGameRepository());
+        $gameId = $scoreboard->startGame(
+            new Team('MEX', 'Mexico'),
+            new Team('CAN', 'Canada')
+        );
+        $gameIdTwo = $scoreboard->startGame(
+            new Team('POL', 'Poland'),
+            new Team('AUT', 'Austria')
+        );
+
+        $scoreboard->finishGame($gameId);
+        $scoreboard->finishGame($gameId);
+
+        $gameTwo = $this->findGameById($scoreboard, $gameIdTwo);
+        $summary = $scoreboard->getSummary();
+
+        self::assertSame('POL', $gameTwo->homeTeam->code);
+        self::assertSame('AUT', $gameTwo->awayTeam->code);
+
+        self::assertCount(1, $summary);
+    }
+
+    #[Test]
+    #[DataProvider('mexCanTeamsCombinationIncludeBoth')]
+    public function sameTeamsPlayAgainLater(string $homeTeamCode, string $homeTeamName, string $awayTeamCode, string $awayTeamName): void
+    {
+        $scoreboard = new Scoreboard(new InMemoryGameRepository());
+        $gameId = $scoreboard->startGame(
+            new Team('MEX', 'Mexico'),
+            new Team('CAN', 'Canada')
+        );
+
+        $scoreboard->finishGame($gameId);
+
+        $gameIdTwo = $scoreboard->startGame(
+            new Team($homeTeamCode, $homeTeamName),
+            new Team($awayTeamCode, $awayTeamName)
+        );
+
+        $summary = $scoreboard->getSummary();
+
+        self::assertNotSame($gameId->value, $gameIdTwo->value);
+        self::assertCount(1, $summary);
+    }
+
+    #[Test]
+    public function updateScoreFinishedGameThrow(): void
+    {
+        $scoreboard = new Scoreboard(new InMemoryGameRepository());
+        $gameId = $scoreboard->startGame(
+            new Team('MEX', 'Mexico'),
+            new Team('CAN', 'Canada')
+        );
+
+        $scoreboard->finishGame($gameId);
+        $updatedScore = new Score(2, 1);
+
+        $this->expectException(GameNotFound::class);
+
+        $scoreboard->updateScore($gameId, $updatedScore);
+    }
+
+    /** @return array<string, array{string, string, string, string}> */
+    public static function mexCanTeamsCombinationIncludeBoth(): array
+    {
+        return [
+            'mex-can' => ['MEX', 'Mexico', 'CAN', 'Canada'],
+            'mex-aut' => ['MEX', 'Mexico', 'AUT', 'Austria'],
+            'pol-mex' => ['POL', 'Poland', 'MEX', 'Mexico'],
+            'can-pol' => ['CAN', 'Canada', 'POL', 'Poland'],
+            'aut-can' => ['AUT', 'Austria', 'CAN', 'Canada']
+        ];
+    }
+
     /** @return array<string, array{string, string, string, string}> */
     public static function polAutTeamsCombination(): array
     {

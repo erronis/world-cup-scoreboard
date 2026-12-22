@@ -35,8 +35,14 @@ final class Scoreboard
         if ($game === null) {
             throw new GameNotFound("Game with id {$gameId->value} not found.");
         }
-        // Lowering score is possible - we allow it because of VAR and potential corrections of scoring.
+        // Do not compare new score with previous. Lowering score is possible - we allow it because of VAR and potential corrections of scoring.
         $this->gameRepository->save($game->withScore($score));
+    }
+
+    public function finishGame(GameId $gameId): void
+    {
+        // Idempotent: we remove game from list, and if it dont exist just does nothing.
+        $this->gameRepository->remove($gameId);
     }
 
     private function assertNotPlaying(Team $team): void
